@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChemProcess Twin | Predictive Wastewater & Resource Optimization</title>
+    <style>
+        :root {
+            --bg-deep: #000000;
+            --bg-midnight: #060b1a;
+            --bg-card: #0a0f1e;
+            --bg-card-hover: #0d1428;
+            --bg-input: #0c1124;
+            --border-subtle: #1a2340;
+            --border-glow: #1e2d50;
+            --text-white: #e8ecf4;
+            --text-soft: #b0c0d8;
+            --text-muted: #6b7d99;
+            --accent-ehs: #00ff41;
+            --accent-ehs-glow: rgba(0, 255, 65, 0.25);
+            --accent-esg: #00e5ff;
+            --accent-esg-glow: rgba(0, 229, 255, 0.25);
+            --accent-quality: #bf00ff;
+            --accent-quality-glow: rgba(191, 0, 255, 0.25);
+            --accent-warn: #ff6b35;
+            --accent-success: #00ff41;
+            --shadow-neon-green: 0 0 30px rgba(0, 255, 65, 0.3), 0 0 60px rgba(0, 255, 65, 0.1);
+            --shadow-neon-cyan: 0 0 30px rgba(0, 229, 255, 0.3), 0 0 60px rgba(0, 229, 255, 0.1);
+            --shadow-neon-violet: 0 0 30px rgba(191, 0, 255, 0.3), 0 0 60px rgba(191, 0, 255, 0.1);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-smooth: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-deep);
+            color: var(--text-white);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background var(--transition-smooth);
+        }
+
+        /* === ANIMATED BACKGROUND PARTICLES === */
+        .particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* === MAIN CONTAINER === */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px 24px 40px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* === HEADER / NAV === */
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, var(--accent-esg), var(--accent-ehs));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            color: #000;
+            box-shadow: var(--shadow-neon-cyan);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+        @keyframes logoPulse {
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(0, 229, 255, 0.35), 0 0 50px rgba(0, 229, 255, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 35px rgba(0, 255, 65, 0.45), 0 0 70px rgba(0, 255, 65, 0.18);
+            }
+        }
+        .logo-text {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff, #b0d4f1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        .header-badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: var(--text-soft);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.03em;
+        }
+        .header-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-ehs);
+            animation: dotBlink 2s ease-in-out infinite;
+        }
+        @keyframes dotBlink {
+            0%,
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 8px var(--accent-ehs);
+            }
+            50% {
+                opacity: 0.3;
+                box-shadow: 0 0 2px var(--accent-ehs);
+            }
+        }
+
+        /* === PAGE SECTIONS === */
+        .page-section {
+            display: none;
+            animation: fadeSlideIn 0.5s ease-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === REGISTRATION PAGE === */
+        .reg-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 40px 36px;
+            max-width: 680px;
+            margin: 0 auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .reg-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, var(--accent-esg), transparent 40%, transparent 60%, var(--accent-quality));
+            z-index: -1;
+            opacity: 0.4;
+            filter: blur(20px);
+        }
+        .reg-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+        }
+        .reg-subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 28px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .reg-card {
+                padding: 24px 18px;
+            }
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .form-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .form-label .required-star {
+            color: var(--accent-quality);
+        }
+        .form-input,
+        .form-select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            color: var(--text-white);
+            font-family: var(--font-sans);
+            transition: all var(--transition-fast);
+            outline: none;
+            width: 100%;
+        }
+        .form-input:focus,
+        .form-select:focus {
+            border-color: var(--accent-esg);
+            box-shadow: 0 0 0 3px var(--accent-esg-glow);
+            background: #0e152c;
+        }
+        .form-input::placeholder {
+            color: #3a4560;
+        }
+        .form-select {
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7d99' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+        .form-select option {
+            background: var(--bg-card);
+            color: #fff;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition-smooth);
+            font-family: var(--font-sans);
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #00c53a, #00ff41);
+            color: #000;
+            box-shadow: var(--shadow-neon-green);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 45px rgba(0, 255, 65, 0.45), 0 0 80px rgba(0, 255, 65, 0.2);
+            filter: brightness(1.1);
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+            transition: transform 0.1s;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent-esg);
+            color: var(--accent-esg);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.1);
+        }
+        .btn-outline:hover {
+            background: rgba(0, 229, 255, 0.08);
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.25);
+        }
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+            filter: grayscale(30%);
+        }
+        .form-error {
+            color: #ff4d6a;
+            font-size: 0.78rem;
+            min-height: 18px;
+            letter-spacing: 0.02em;
+        }
+        .input-icon-wrap {
+            position: relative;
+        }
+        .input-icon-wrap .icon-prefix {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            pointer-events: none;
+        }
+        .input-icon-wrap .form-input {
+            padding-left: 40px;
+        }
+
+        /* === DASHBOARD / SERVICES PAGE === */
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .dashboard-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #fff, #c0d8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .dashboard-header .greeting {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+        .user-info-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 10px 20px;
+            background: var(--bg-card);
+            border-radius: 30px;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 28px;
+            font-size: 0.82rem;
+            color: var(--text-soft);
+        }
+        .user-info-bar span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .user-info-bar .dot-indicator {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-ehs);
+        }
+
+        /* === SERVICES GRID === */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 400px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .service-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 24px 20px;
+            cursor: pointer;
+            transition: all var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+        .service-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+            background: var(--bg-card-hover);
+        }
+        .service-card.selected {
+            border-color: var(--accent-esg);
+            box-shadow: 0 0 25px var(--accent-esg-glow), inset 0 0 0 1px rgba(0, 229, 255, 0.2);
+            background: #0d1830;
+        }
+        .service-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--accent-ehs);
+            background: rgba(0, 255, 65, 0.12);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .service-card .card-accent-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            border-radius: var(--radius-md) var(--radius-md) 0 0;
+            opacity: 0.8;
+        }
+        .accent-green {
+            background: var(--accent-ehs);
+        }
+        .accent-cyan {
+            background: var(--accent-esg);
+        }
+        .accent-violet {
+            background: var(--accent-quality);
+        }
+        .accent-teal {
+            background: #00e5a0;
+        }
+        .accent-blue {
+            background: #448aff;
+        }
+        .accent-magenta {
+            background: #ff00aa;
+        }
+        .accent-amber {
+            background: #ffab00;
+        }
+        .service-card .card-number {
+            font-family: var(--font-mono);
+            font-size: 3rem;
+            font-weight: 900;
+            opacity: 0.06;
+            position: absolute;
+            top: 8px;
+            right: 16px;
+            pointer-events: none;
+            color: #fff;
+            line-height: 1;
+        }
+        .service-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.01em;
+            padding-right: 30px;
+        }
+        .service-card .card-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .service-card .sub-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .service-card .sub-features li {
+            font-size: 0.8rem;
+            color: var(--text-soft);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.015);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .service-card .sub-features li:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--border-subtle);
+        }
+        .service-card .sub-features li.feature-checked {
+            background: rgba(0, 229, 255, 0.06);
+            border-color: rgba(0, 229, 255, 0.3);
+            color: #fff;
+        }
+        .service-card .sub-features li .feat-checkbox {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 2px solid var(--border-subtle);
+            flex-shrink: 0;
+            margin-top: 1px;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            color: transparent;
+        }
+        .service-card .sub-features li.feature-checked .feat-checkbox {
+            background: var(--accent-esg);
+            border-color: var(--accent-esg);
+            color: #000;
+            font-weight: 900;
+        }
+
+        /* === ADDITIONAL INFO SECTION === */
+        .additional-info-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        .additional-info-section::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, var(--accent-quality), transparent 50%, var(--accent-esg));
+            z-index: -1;
+            opacity: 0.25;
+            filter: blur(15px);
+        }
+        .additional-info-section h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .additional-info-section h3 .icon-badge {
+            background: var(--accent-quality);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+        .additional-info-section .info-subtitle {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 14px;
+        }
+        .advanced-textarea {
+            width: 100%;
+            min-height: 140px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            color: var(--text-white);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            resize: vertical;
+            outline: none;
+            transition: all var(--transition-fast);
+            line-height: 1.6;
+        }
+        .advanced-textarea:focus {
+            border-color: var(--accent-quality);
+            box-shadow: 0 0 0 3px var(--accent-quality-glow);
+            background: #0e152c;
+        }
+        .advanced-textarea::placeholder {
+            color: #3a4560;
+        }
+
+        /* === SUBMIT AREA === */
+        .submit-area {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+        .selected-count-badge {
+            background: var(--bg-card);
+            border: 1px solid var(--accent-esg);
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: var(--accent-esg);
+            font-weight: 600;
+        }
+
+        /* === SUCCESS / CONFIRMATION PAGE === */
+        .confirmation-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 50px 36px;
+            text-align: center;
+            max-width: 600px;
+            margin: 40px auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        .confirmation-card .check-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(0, 255, 65, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.5rem;
+            color: var(--accent-ehs);
+            box-shadow: var(--shadow-neon-green);
+        }
+        .confirmation-card h2 {
+            font-size: 1.6rem;
+            margin-bottom: 8px;
+        }
+        .confirmation-card p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .submission-id {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent-esg);
+            background: rgba(0, 229, 255, 0.06);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            word-break: break-all;
+        }
+
+        /* === TOAST / NOTIFICATION === */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 14px 20px;
+            font-size: 0.85rem;
+            color: var(--text-white);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            animation: slideInRight 0.4s ease-out, fadeOutRight 0.4s ease-in forwards;
+            animation-delay: 0s, 3.2s;
+            pointer-events: all;
+            max-width: 420px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toast.success {
+            border-left: 3px solid var(--accent-ehs);
+        }
+        .toast.error {
+            border-left: 3px solid #ff4d6a;
+        }
+        .toast.info {
+            border-left: 3px solid var(--accent-esg);
+        }
+        @keyframes slideInRight {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes fadeOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+        }
+
+        /* === LOADING SPINNER === */
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .spinner-overlay.hidden {
+            display: none;
+        }
+        .spinner-ring {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-subtle);
+            border-top-color: var(--accent-esg);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        .spinner-text {
+            color: var(--text-soft);
+            font-size: 0.9rem;
+        }
+
+        /* === SETTINGS MODAL === */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9990;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .modal-backdrop.hidden {
+            display: none;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal-dialog {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 30px 28px;
+            max-width: 520px;
+            width: 90%;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+        }
+        .modal-dialog h3 {
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+        .modal-dialog .form-group {
+            margin-bottom: 14px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        .settings-trigger {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        }
+        .settings-trigger:hover {
+            color: #fff;
+            border-color: var(--accent-esg);
+            box-shadow: 0 0 20px var(--accent-esg-glow);
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 768px) {
+            .app-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-header h2 {
+                font-size: 1.5rem;
+            }
+            .reg-card {
+                padding: 24px 16px;
+            }
+            .reg-title {
+                font-size: 1.4rem;
+            }
+            .btn {
+                padding: 12px 20px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Particle Background Canvas -->
+    <canvas class="particle-canvas" id="particleCanvas"></canvas>
+
+    <!-- Spinner Overlay -->
+    <div class="spinner-overlay hidden" id="spinnerOverlay">
+        <div class="spinner-ring"></div>
+        <span class="spinner-text">Processing your submission...</span>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Settings Trigger -->
+    <button class="settings-trigger" id="settingsTrigger" title="GitHub API Configuration">⚙️</button>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop hidden" id="settingsModal">
+        <div class="modal-dialog">
+            <h3>⚙️ GitHub API Configuration</h3>
+            <p style="color:var(--text-muted);font-size:0.8rem;margin-bottom:16px;">
+                Configure your private GitHub repository for data storage. A <strong>Personal Access Token</strong> with <code>repo</code> scope is required.
+            </p>
+            <div class="form-group">
+                <label class="form-label">GitHub Token <span class="required-star">*</span></label>
+                <input type="password" class="form-input" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Repository Owner <span class="required-star">*</span></label>
+                <input type="text" class="form-input" id="ghOwner" placeholder="your-github-username">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Repository Name <span class="required-star">*</span></label>
+                <input type="text" class="form-input" id="ghRepo" placeholder="private-data-repo">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Data File Path</label>
+                <input type="text" class="form-input" id="ghFilePath" value="data/submissions.json" placeholder="data/submissions.json">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="settingsCancel">Cancel</button>
+                <button class="btn btn-primary" id="settingsSave">💾 Save Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container" id="appContainer">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="logo-icon">⚗️</div>
+                <div>
+                    <div class="logo-text">ChemProcess Twin</div>
+                    <div class="logo-subtitle">Predictive Wastewater & Resource Optimization</div>
+                </div>
+            </div>
+            <div class="header-badge">
+                <span class="dot"></span> Enterprise Platform v2.0
+            </div>
+        </header>
+
+        <!-- Registration Page -->
+        <section class="page-section active" id="registrationPage">
+            <div class="reg-card">
+                <h1 class="reg-title">Create Your Account</h1>
+                <p class="reg-subtitle">Register to access the full ChemProcess Twin platform and configure your industrial optimization services.</p>
+                <form id="registrationForm" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">First Name <span class="required-star">*</span></label>
+                            <input type="text" class="form-input" id="firstName" placeholder="John" required minlength="2">
+                            <span class="form-error" id="firstNameError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Last Name <span class="required-star">*</span></label>
+                            <input type="text" class="form-input" id="lastName" placeholder="Doe" required minlength="2">
+                            <span class="form-error" id="lastNameError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address <span class="required-star">*</span></label>
+                            <input type="email" class="form-input" id="email" placeholder="john.doe@company.com" required>
+                            <span class="form-error" id="emailError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number <span class="required-star">*</span></label>
+                            <input type="tel" class="form-input" id="phone" placeholder="+1 (555) 123-4567" required minlength="7">
+                            <span class="form-error" id="phoneError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Company / Organization <span class="required-star">*</span></label>
+                            <input type="text" class="form-input" id="company" placeholder="Chemical Industries Inc." required minlength="2">
+                            <span class="form-error" id="companyError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Industry Sector <span class="required-star">*</span></label>
+                            <select class="form-select" id="industry" required>
+                                <option value="">-- Select Industry --</option>
+                                <option value="chemical-manufacturing">Chemical Manufacturing</option>
+                                <option value="municipal-wastewater">Municipal Wastewater Treatment</option>
+                                <option value="heavy-industrial">Heavy Industrial Facilities</option>
+                                <option value="petrochemical">Petrochemical & Refining</option>
+                                <option value="pharmaceutical">Pharmaceutical Manufacturing</option>
+                                <option value="food-beverage">Food & Beverage Processing</option>
+                                <option value="mining">Mining & Mineral Processing</option>
+                                <option value="pulp-paper">Pulp & Paper</option>
+                                <option value="textile">Textile & Dyeing</option>
+                                <option value="other">Other Industrial Sector</option>
+                            </select>
+                            <span class="form-error" id="industryError"></span>
+                        </div>
+                    </div>
+                    <div style="margin-top:24px;">
+                        <button type="submit" class="btn btn-primary btn-block" id="regSubmitBtn">
+                            🔐 Register & Access Platform
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Dashboard / Services Page -->
+        <section class="page-section" id="dashboardPage">
+            <div class="dashboard-header">
+                <h2>Select Your Optimization Services</h2>
+                <p class="greeting" id="greetingText">Welcome back</p>
+            </div>
+            <div class="user-info-bar" id="userInfoBar">
+                <span><span class="dot-indicator"></span> <strong id="displayName">—</strong></span>
+                <span>📧 <span id="displayEmail">—</span></span>
+                <span>🏭 <span id="displayCompany">—</span></span>
+            </div>
+
+            <!-- Services Grid -->
+            <div class="services-grid" id="servicesGrid">
+                <!-- Generated by JS -->
+            </div>
+
+            <!-- Additional Info Section -->
+            <div class="additional-info-section">
+                <h3><span class="icon-badge">💡</span> Advanced Requirements & Custom Specifications</h3>
+                <p class="info-subtitle">Provide detailed information about your facility's unique needs, current challenges, and any specific regulatory or operational requirements. The more detail you provide, the better we can tailor our solutions.</p>
+                <textarea class="advanced-textarea" id="additionalInfoText"
+                placeholder="Example: Our facility processes 50,000 m³/day of industrial wastewater with high COD levels (2,000-5,000 mg/L). We're particularly concerned about meeting the new EPA effluent guidelines for PFAS compounds by Q3 2026. We currently use activated sludge treatment and are evaluating MBR upgrade options. Key pain points include: fluctuating influent pH (3-11 range), occasional cyanide spikes from our plating operations, and high energy costs for aeration (35% of total plant energy). We're interested in biogas recovery from our anaerobic digesters and want to explore heat pump integration for waste heat recovery..."></textarea>
+            </div>
+
+            <!-- Submit Area -->
+            <div class="submit-area">
+                <span class="selected-count-badge" id="selectedCountBadge">🎯 0 Services Selected</span>
+                <button class="btn btn-primary" id="submitServicesBtn" disabled>
+                    📤 Submit Service Request
+                </button>
+                <button class="btn btn-outline" id="backToRegBtn">
+                    ↩️ Edit Registration
+                </button>
+            </div>
+        </section>
+
+        <!-- Confirmation Page -->
+        <section class="page-section" id="confirmationPage">
+            <div class="confirmation-card">
+                <div class="check-icon">✅</div>
+                <h2>Submission Successful!</h2>
+                <p>Your service request has been securely saved to the private GitHub repository. Our team will review your requirements and reach out within 2 business days.</p>
+                <div class="submission-id" id="submissionIdDisplay">—</div>
+                <br><br>
+                <button class="btn btn-primary" id="newSubmissionBtn">🔄 Start New Submission</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================
+            // CONFIGURATION & STATE MANAGEMENT
+            // ============================================
+            const APP_VERSION = '2.0.0';
+            const STATE_KEY = 'chemprocess_twin_state';
+
+            // Default GitHub config (user should configure via settings modal)
+            const defaultGhConfig = {
+                token: '',
+                owner: '',
+                repo: '',
+                filePath: 'data/submissions.json',
+                branch: 'main'
+            };
+
+            // App State
+            let appState = {
+                registration: null, // { firstName, lastName, email, phone, company, industry }
+                selectedServices: {}, // { serviceId: [subFeatureNames] }
+                additionalInfo: '',
+                ghConfig: { ...defaultGhConfig },
+                currentPage: 'registration', // 'registration' | 'dashboard' | 'confirmation'
+                submissionId: null,
+            };
+
+            // Service definitions (7 services)
+            const servicesData = [{
+                id: 'svc-1',
+                number: '01',
+                title: 'Predictive Chemical Dosing Analytics',
+                description: 'ML-driven algorithms analyze influent wastewater data to predict exact chemical dosing requirements, minimizing waste and ensuring regulatory compliance.',
+                accentClass: 'accent-green',
+                icon: '🧪',
+                subFeatures: [
+                    'Coagulant & flocculant dosage prediction',
+                    'pH adjustment chemical optimization',
+                    'Disinfectant (chlorine/UV) dosing calculation',
+                    'Real-time dosing adjustment engine'
+                ]
+            }, {
+                id: 'svc-2',
+                number: '02',
+                title: 'Equipment Lifecycle & Maintenance Forecasting',
+                description: 'Predict when filtration membranes, pumps, or scrubbers are likely to fail, preventing costly environmental spills and unplanned downtime.',
+                accentClass: 'accent-cyan',
+                icon: '🔧',
+                subFeatures: [
+                    'Membrane fouling & replacement prediction',
+                    'Pump & rotating equipment failure probability',
+                    'Scrubber efficiency degradation tracking',
+                    'Predictive maintenance scheduling engine'
+                ]
+            }, {
+                id: 'svc-3',
+                number: '03',
+                title: 'Green Tech ROI Simulator',
+                description: 'Input current energy and waste metrics to simulate financial payback and environmental impact of upgrading to specific green technologies.',
+                accentClass: 'accent-violet',
+                icon: '💹',
+                subFeatures: [
+                    'Solar & renewable integration cost-benefit',
+                    'Biogas recovery potential assessment',
+                    'Heat exchanger & waste heat recovery modeling',
+                    'Carbon credit monetization projection'
+                ]
+            }, {
+                id: 'svc-4',
+                number: '04',
+                title: 'Real-Time Wastewater Quality Monitoring',
+                description: 'Multi-parameter sensor integration with anomaly detection, trend analysis, and compliance threshold alerting for continuous oversight.',
+                accentClass: 'accent-teal',
+                icon: '📊',
+                subFeatures: [
+                    'Multi-parameter sensor data fusion',
+                    'AI anomaly detection & smart alerting',
+                    'Trend analysis & predictive visualization',
+                    'Regulatory threshold breach early warning'
+                ]
+            }, {
+                id: 'svc-5',
+                number: '05',
+                title: 'Regulatory Compliance Automation',
+                description: 'Automated EPA/NPDES permit tracking, report generation, and audit trail documentation to streamline compliance workflows.',
+                accentClass: 'accent-blue',
+                icon: '📋',
+                subFeatures: [
+                    'NPDES/EPA permit limit tracking',
+                    'Automated compliance report generation',
+                    'Complete audit trail & documentation',
+                    'Non-compliance early warning system'
+                ]
+            }, {
+                id: 'svc-6',
+                number: '06',
+                title: 'Energy & Resource Recovery Optimization',
+                description: 'Maximize biogas production, nutrient recovery (N, P), and waste heat utilization to transform waste streams into valuable resources.',
+                accentClass: 'accent-magenta',
+                icon: '⚡',
+                subFeatures: [
+                    'Biogas & biomethane production maximization',
+                    'Nutrient (Nitrogen & Phosphorus) recovery',
+                    'Waste heat recovery & utilization analysis',
+                    'Water reuse & recycling potential assessment'
+                ]
+            }, {
+                id: 'svc-7',
+                number: '07',
+                title: 'Process Digital Twin Modeling',
+                description: 'Full plant process simulation with what-if scenario analysis for bottleneck identification and capacity optimization.',
+                accentClass: 'accent-amber',
+                icon: '🖥️',
+                subFeatures: [
+                    'Full plant process flow simulation',
+                    'What-if scenario & sensitivity analysis',
+                    'Bottleneck identification & debottlenecking',
+                    'Capacity expansion & optimization modeling'
+                ]
+            }];
+
+            // ============================================
+            // DOM REFERENCES
+            // ============================================
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+
+            const registrationPage = $('#registrationPage');
+            const dashboardPage = $('#dashboardPage');
+            const confirmationPage = $('#confirmationPage');
+            const registrationForm = $('#registrationForm');
+            const servicesGrid = $('#servicesGrid');
+            const additionalInfoText = $('#additionalInfoText');
+            const selectedCountBadge = $('#selectedCountBadge');
+            const submitServicesBtn = $('#submitServicesBtn');
+            const backToRegBtn = $('#backToRegBtn');
+            const newSubmissionBtn = $('#newSubmissionBtn');
+            const spinnerOverlay = $('#spinnerOverlay');
+            const toastContainer = $('#toastContainer');
+            const settingsTrigger = $('#settingsTrigger');
+            const settingsModal = $('#settingsModal');
+            const settingsCancel = $('#settingsCancel');
+            const settingsSave = $('#settingsSave');
+            const greetingText = $('#greetingText');
+            const displayName = $('#displayName');
+            const displayEmail = $('#displayEmail');
+            const displayCompany = $('#displayCompany');
+            const submissionIdDisplay = $('#submissionIdDisplay');
+            const userInfoBar = $('#userInfoBar');
+
+            // Form inputs
+            const firstNameInput = $('#firstName');
+            const lastNameInput = $('#lastName');
+            const emailInput = $('#email');
+            const phoneInput = $('#phone');
+            const companyInput = $('#company');
+            const industrySelect = $('#industry');
+
+            // Settings inputs
+            const ghTokenInput = $('#ghToken');
+            const ghOwnerInput = $('#ghOwner');
+            const ghRepoInput = $('#ghRepo');
+            const ghFilePathInput = $('#ghFilePath');
+
+            // ============================================
+            // PARTICLE BACKGROUND
+            // ============================================
+            const particleCanvas = $('#particleCanvas');
+            const ctx = particleCanvas.getContext('2d');
+            let particles = [];
+            const PARTICLE_COUNT = 60;
+
+            function resizeCanvas() {
+                particleCanvas.width = window.innerWidth;
+                particleCanvas.height = window.innerHeight;
+            }
+
+            function createParticles() {
+                particles = [];
+                for (let i = 0; i < PARTICLE_COUNT; i++) {
+                    particles.push({
+                        x: Math.random() * particleCanvas.width,
+                        y: Math.random() * particleCanvas.height,
+                        radius: Math.random() * 2 + 0.5,
+                        speedX: (Math.random() - 0.5) * 0.4,
+                        speedY: (Math.random() - 0.5) * 0.4,
+                        opacity: Math.random() * 0.5 + 0.1,
+                        color: ['#00ff41', '#00e5ff', '#bf00ff', '#448aff'][Math.floor(Math.random() *
+                            4)],
+                    });
+                }
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+                particles.forEach((p) => {
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    if (p.x < 0) p.x = particleCanvas.width;
+                    if (p.x > particleCanvas.width) p.x = 0;
+                    if (p.y < 0) p.y = particleCanvas.height;
+                    if (p.y > particleCanvas.height) p.y = 0;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.opacity;
+                    ctx.fill();
+                    // Subtle glow
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius * 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.opacity * 0.15;
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(animateParticles);
+            }
+
+            resizeCanvas();
+            createParticles();
+            animateParticles();
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                createParticles();
+            });
+
+            // ============================================
+            // PERSISTENCE (SessionStorage + optional LocalStorage for config)
+            // ============================================
+            function saveState() {
+                const stateToSave = {
+                    registration: appState.registration,
+                    selectedServices: appState.selectedServices,
+                    additionalInfo: appState.additionalInfo,
+                    currentPage: appState.currentPage,
+                    submissionId: appState.submissionId,
+                };
+                sessionStorage.setItem(STATE_KEY, JSON.stringify(stateToSave));
+            }
+
+            function loadState() {
+                const saved = sessionStorage.getItem(STATE_KEY);
+                if (saved) {
+                    try {
+                        const parsed = JSON.parse(saved);
+                        appState.registration = parsed.registration || null;
+                        appState.selectedServices = parsed.selectedServices || {};
+                        appState.additionalInfo = parsed.additionalInfo || '';
+                        appState.currentPage = parsed.currentPage || 'registration';
+                        appState.submissionId = parsed.submissionId || null;
+                    } catch (e) {
+                        console.warn('Failed to parse saved state, resetting.');
+                        resetState();
+                    }
+                }
+                // Load GH config from localStorage
+                const ghSaved = localStorage.getItem('chemprocess_gh_config');
+                if (ghSaved) {
+                    try {
+                        appState.ghConfig = { ...defaultGhConfig, ...JSON.parse(ghSaved) };
+                    } catch (e) {
+                        appState.ghConfig = { ...defaultGhConfig };
+                    }
+                }
+                // Populate settings fields
+                ghTokenInput.value = appState.ghConfig.token || '';
+                ghOwnerInput.value = appState.ghConfig.owner || '';
+                ghRepoInput.value = appState.ghConfig.repo || '';
+                ghFilePathInput.value = appState.ghConfig.filePath || 'data/submissions.json';
+            }
+
+            function resetState() {
+                appState.registration = null;
+                appState.selectedServices = {};
+                appState.additionalInfo = '';
+                appState.currentPage = 'registration';
+                appState.submissionId = null;
+                sessionStorage.removeItem(STATE_KEY);
+                additionalInfoText.value = '';
+                updateSelectedCount();
+                updateSubmitButton();
+            }
+
+            // ============================================
+            // PAGE NAVIGATION
+            // ============================================
+            function showPage(pageName) {
+                [registrationPage, dashboardPage, confirmationPage].forEach(p => p.classList.remove(
+                    'active'));
+                if (pageName === 'registration') {
+                    registrationPage.classList.add('active');
+                } else if (pageName === 'dashboard') {
+                    dashboardPage.classList.add('active');
+                    renderServices();
+                    updateDashboardInfo();
+                } else if (pageName === 'confirmation') {
+                    confirmationPage.classList.add('active');
+                    if (appState.submissionId) {
+                        submissionIdDisplay.textContent = 'Submission ID: ' + appState.submissionId;
+                    }
+                }
+                appState.currentPage = pageName;
+                saveState();
+            }
+
+            // ============================================
+            // REGISTRATION FORM HANDLING
+            // ============================================
+            function validateRegistrationForm() {
+                let isValid = true;
+                const errors = {
+                    firstName: '',
+                    lastName: '',
+                    email: '',
+                    phone: '',
+                    company: '',
+                    industry: '',
+                };
+
+                const fn = firstNameInput.value.trim();
+                if (!fn || fn.length < 2) {
+                    errors.firstName = 'First name must be at least 2 characters.';
+                    isValid = false;
+                }
+                const ln = lastNameInput.value.trim();
+                if (!ln || ln.length < 2) {
+                    errors.lastName = 'Last name must be at least 2 characters.';
+                    isValid = false;
+                }
+                const em = emailInput.value.trim();
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!em || !emailRegex.test(em)) {
+                    errors.email = 'Please enter a valid email address.';
+                    isValid = false;
+                }
+                const ph = phoneInput.value.trim();
+                if (!ph || ph.length < 7) {
+                    errors.phone = 'Please enter a valid phone number.';
+                    isValid = false;
+                }
+                const co = companyInput.value.trim();
+                if (!co || co.length < 2) {
+                    errors.company = 'Company name must be at least 2 characters.';
+                    isValid = false;
+                }
+                const ind = industrySelect.value;
+                if (!ind) {
+                    errors.industry = 'Please select an industry sector.';
+                    isValid = false;
+                }
+
+                // Display errors
+                $('#firstNameError').textContent = errors.firstName;
+                $('#lastNameError').textContent = errors.lastName;
+                $('#emailError').textContent = errors.email;
+                $('#phoneError').textContent = errors.phone;
+                $('#companyError').textContent = errors.company;
+                $('#industryError').textContent = errors.industry;
+
+                return isValid;
+            }
+
+            registrationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (!validateRegistrationForm()) {
+                    showToast('Please fix the form errors before proceeding.', 'error');
+                    return;
+                }
+                appState.registration = {
+                    firstName: firstNameInput.value.trim(),
+                    lastName: lastNameInput.value.trim(),
+                    email: emailInput.value.trim(),
+                    phone: phoneInput.value.trim(),
+                    company: companyInput.value.trim(),
+                    industry: industrySelect.value,
+                    industryLabel: industrySelect.options[industrySelect.selectedIndex].text,
+                    registeredAt: new Date().toISOString(),
+                };
+                appState.selectedServices = {};
+                appState.additionalInfo = '';
+                appState.submissionId = null;
+                additionalInfoText.value = '';
+                saveState();
+                showToast('✅ Registration successful! Welcome, ' + appState.registration.firstName +
+                    '.', 'success');
+                showPage('dashboard');
+            });
+
+            // ============================================
+            // SERVICES RENDERING
+            // ============================================
+            function renderServices() {
+                servicesGrid.innerHTML = '';
+                servicesData.forEach((svc) => {
+                    const card = document.createElement('div');
+                    card.className = 'service-card';
+                    card.dataset.serviceId = svc.id;
+                    if (appState.selectedServices[svc.id] && appState.selectedServices[svc.id]
+                        .length > 0) {
+                        card.classList.add('selected');
+                    }
+                    card.innerHTML = `
+                <div class="card-accent-bar ${svc.accentClass}"></div>
+                <div class="card-number">${svc.number}</div>
+                <h3>${svc.icon} ${svc.title}</h3>
+                <p class="card-desc">${svc.description}</p>
+                <ul class="sub-features">
+                  ${svc.subFeatures.map((sf, idx) => {
+                    const featKey = `feat-${idx}`;
+                    const isChecked = appState.selectedServices[svc.id] && appState.selectedServices[svc.id].includes(sf);
+                    return `
+                    <li data-feat="${featKey}" data-feat-name="${sf}" class="${isChecked ? 'feature-checked' : ''}">
+                      <span class="feat-checkbox">✓</span>
+                      <span>${sf}</span>
+                    </li>`;
+                  }).join('')}
+                </ul>
+              `;
+                    // Click on card to toggle selection (but not when clicking sub-features)
+                    card.addEventListener('click', function(e) {
+                        const clickedFeature = e.target.closest('li[data-feat]');
+                        if (clickedFeature) {
+                            // Toggle individual sub-feature
+                            e.stopPropagation();
+                            toggleSubFeature(svc.id, clickedFeature);
+                            return;
+                        }
+                        // Clicking the card itself toggles the whole service
+                        toggleServiceCard(svc.id);
+                    });
+                    servicesGrid.appendChild(card);
+                });
+                updateSelectedCount();
+                updateSubmitButton();
+            }
+
+            function toggleSubFeature(serviceId, featureElement) {
+                const featName = featureElement.dataset.featName;
+                if (!appState.selectedServices[serviceId]) {
+                    appState.selectedServices[serviceId] = [];
+                }
+                const idx = appState.selectedServices[serviceId].indexOf(featName);
+                if (idx > -1) {
+                    appState.selectedServices[serviceId].splice(idx, 1);
+                    featureElement.classList.remove('feature-checked');
+                } else {
+                    appState.selectedServices[serviceId].push(featName);
+                    featureElement.classList.add('feature-checked');
+                }
+                // Clean up empty arrays
+                if (appState.selectedServices[serviceId].length === 0) {
+                    delete appState.selectedServices[serviceId];
+                }
+                // Update card selected state
+                updateCardSelectedState(serviceId);
+                updateSelectedCount();
+                updateSubmitButton();
+                saveState();
+            }
+
+            function toggleServiceCard(serviceId) {
+                if (appState.selectedServices[serviceId] && appState.selectedServices[serviceId].length > 0) {
+                    // Deselect all sub-features for this service
+                    delete appState.selectedServices[serviceId];
+                } else {
+                    // Select all sub-features
+                    const svc = servicesData.find(s => s.id === serviceId);
+                    if (svc) {
+                        appState.selectedServices[serviceId] = [...svc.subFeatures];
+                    }
+                }
+                // Re-render to update all checkboxes
+                renderServices();
+                saveState();
+            }
+
+            function updateCardSelectedState(serviceId) {
+                const card = document.querySelector(`.service-card[data-service-id="${serviceId}"]`);
+                if (!card) return;
+                if (appState.selectedServices[serviceId] && appState.selectedServices[serviceId].length > 0) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            }
+
+            function updateSelectedCount() {
+                let totalFeatures = 0;
+                let totalServices = 0;
+                Object.keys(appState.selectedServices).forEach(sid => {
+                    if (appState.selectedServices[sid].length > 0) {
+                        totalServices++;
+                        totalFeatures += appState.selectedServices[sid].length;
+                    }
+                });
+                selectedCountBadge.textContent = `🎯 ${totalServices} Service${totalServices !== 1 ? 's' : ''} Selected (${totalFeatures} feature${totalFeatures !== 1 ? 's' : ''})`;
+            }
+
+            function updateSubmitButton() {
+                const hasSelection = Object.keys(appState.selectedServices).some(sid => appState
+                    .selectedServices[sid].length > 0);
+                submitServicesBtn.disabled = !hasSelection;
+                if (!hasSelection) {
+                    submitServicesBtn.title = 'Please select at least one service feature to submit.';
+                } else {
+                    submitServicesBtn.title = '';
+                }
+            }
+
+            function updateDashboardInfo() {
+                if (appState.registration) {
+                    const reg = appState.registration;
+                    displayName.textContent = `${reg.firstName} ${reg.lastName}`;
+                    displayEmail.textContent = reg.email;
+                    displayCompany.textContent = reg.company;
+                    greetingText.textContent = `Welcome back, ${reg.firstName}! Select the services that match your facility's needs.`;
+                }
+            }
+
+            // ============================================
+            // GITHUB API INTEGRATION
+            // ============================================
+            function getGhApiBase() {
+                const cfg = appState.ghConfig;
+                if (!cfg.owner || !cfg.repo) return null;
+                return `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.filePath}`;
+            }
+
+            function getGhAuthHeaders() {
+                const cfg = appState.ghConfig;
+                if (!cfg.token) return {};
+                return {
+                    'Authorization': `Bearer ${cfg.token}`,
+                    'Accept': 'application/vnd.github.v3+json',
+                    'Content-Type': 'application/json',
+                };
+            }
+
+            async function fetchExistingData() {
+                const url = getGhApiBase();
+                if (!url) throw new Error('GitHub configuration is incomplete.');
+                const headers = getGhAuthHeaders();
+                if (!headers['Authorization']) throw new Error('GitHub token is not configured.');
+
+                const response = await fetch(url + '?ref=' + appState.ghConfig.branch, {
+                    method: 'GET',
+                    headers: headers,
+                });
+                if (response.status === 404) {
+                    // File doesn't exist yet
+                    return { sha: null, data: { submissions: [] } };
+                }
+                if (!response.ok) {
+                    const errBody = await response.text();
+                    throw new Error(`GitHub API GET failed (${response.status}): ${errBody.substring(0, 200)}`);
+                }
+                const fileInfo = await response.json();
+                // Decode base64 content
+                const content = atob(fileInfo.content.replace(/\n/g, ''));
+                const data = JSON.parse(content);
+                return { sha: fileInfo.sha, data: data };
+            }
+
+            async function saveDataToGitHub(data, sha) {
+                const url = getGhApiBase();
+                if (!url) throw new Error('GitHub configuration is incomplete.');
+                const headers = getGhAuthHeaders();
+                if (!headers['Authorization']) throw new Error('GitHub token is not configured.');
+
+                const content = btoa(unescape(encodeURIComponent(JSON.stringify(data, null, 2))));
+                const body = {
+                    message: '📝 ChemProcess Twin: New service submission',
+                    content: content,
+                    branch: appState.ghConfig.branch,
+                };
+                if (sha) {
+                    body.sha = sha;
+                }
+                const response = await fetch(url, {
+                    method: 'PUT',
+                    headers: headers,
+                    body: JSON.stringify(body),
+                });
+                if (!response.ok) {
+                    const errBody = await response.text();
+                    throw new Error(`GitHub API PUT failed (${response.status}): ${errBody.substring(0, 200)}`);
+                }
+                return await response.json();
+            }
+
+            async function submitToGitHub() {
+                if (!appState.ghConfig.token || !appState.ghConfig.owner || !appState.ghConfig.repo) {
+                    throw new Error(
+                        'GitHub API is not configured. Please click the ⚙️ settings icon to configure your private repository.'
+                        );
+                }
+                // Build submission
+                const submission = {
+                    id: generateUUID(),
+                    timestamp: new Date().toISOString(),
+                    appVersion: APP_VERSION,
+                    registration: appState.registration,
+                    selectedServices: {},
+                    additionalInfo: appState.additionalInfo || '(No additional info provided)',
+                };
+                // Map service IDs to names and their selected features
+                Object.keys(appState.selectedServices).forEach(sid => {
+                    const svc = servicesData.find(s => s.id === sid);
+                    if (svc && appState.selectedServices[sid].length > 0) {
+                        submission.selectedServices[svc.title] = {
+                            icon: svc.icon,
+                            selectedFeatures: appState.selectedServices[sid],
+                        };
+                    }
+                });
+
+                const existing = await fetchExistingData();
+                const existingData = existing.data;
+                if (!existingData.submissions) {
+                    existingData.submissions = [];
+                }
+                existingData.submissions.push(submission);
+                existingData.lastUpdated = new Date().toISOString();
+                existingData.totalSubmissions = existingData.submissions.length;
+
+                await saveDataToGitHub(existingData, existing.sha);
+                return submission.id;
+            }
+
+            function generateUUID() {
+                return 'cpt-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 10);
+            }
+
+            // ============================================
+            // SUBMIT HANDLER
+            // ============================================
+            submitServicesBtn.addEventListener('click', async function() {
+                const hasSelection = Object.keys(appState.selectedServices).some(sid => appState
+                    .selectedServices[sid].length > 0);
+                if (!hasSelection) {
+                    showToast('Please select at least one service feature before submitting.', 'error');
+                    return;
+                }
+                if (!appState.registration) {
+                    showToast('Registration data is missing. Please register again.', 'error');
+                    showPage('registration');
+                    return;
+                }
+                // Capture additional info
+                appState.additionalInfo = additionalInfoText.value.trim();
+                saveState();
+
+                // Check GitHub config
+                if (!appState.ghConfig.token || !appState.ghConfig.owner || !appState.ghConfig.repo) {
+                    showToast(
+                        '⚠️ GitHub API is not configured. Opening settings... Please configure your private repository.',
+                        'info');
+                    openSettingsModal();
+                    return;
+                }
+
+                // Show spinner
+                spinnerOverlay.classList.remove('hidden');
+                submitServicesBtn.disabled = true;
+
+                try {
+                    const submissionId = await submitToGitHub();
+                    appState.submissionId = submissionId;
+                    saveState();
+                    showToast('✅ Submission saved successfully to private GitHub repository!', 'success');
+                    showPage('confirmation');
+                } catch (error) {
+                    console.error('Submission error:', error);
+                    showToast('❌ Submission failed: ' + error.message, 'error');
+                } finally {
+                    spinnerOverlay.classList.add('hidden');
+                    submitServicesBtn.disabled = false;
+                    updateSubmitButton();
+                }
+            });
+
+            // ============================================
+            // BACK BUTTON / NEW SUBMISSION
+            // ============================================
+            backToRegBtn.addEventListener('click', function() {
+                if (confirm(
+                        'Going back to registration will clear your current service selections. Are you sure?'
+                        )) {
+                    appState.selectedServices = {};
+                    appState.additionalInfo = '';
+                    additionalInfoText.value = '';
+                    saveState();
+                    showPage('registration');
+                    registrationForm.reset();
+                    if (appState.registration) {
+                        firstNameInput.value = appState.registration.firstName || '';
+                        lastNameInput.value = appState.registration.lastName || '';
+                        emailInput.value = appState.registration.email || '';
+                        phoneInput.value = appState.registration.phone || '';
+                        companyInput.value = appState.registration.company || '';
+                        industrySelect.value = appState.registration.industry || '';
+                    }
+                }
+            });
+
+            newSubmissionBtn.addEventListener('click', function() {
+                resetState();
+                registrationForm.reset();
+                showPage('registration');
+                showToast('Ready for a new submission. Please register or log in.', 'info');
+            });
+
+            // ============================================
+            // ADDITIONAL INFO TEXTAREA CHANGE
+            // ============================================
+            additionalInfoText.addEventListener('input', function() {
+                appState.additionalInfo = this.value.trim();
+                saveState();
+            });
+
+            // ============================================
+            // TOAST NOTIFICATIONS
+            // ============================================
+            function showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                const iconMap = { success: '✅', error: '❌', info: 'ℹ️' };
+                toast.innerHTML = `<span>${iconMap[type] || 'ℹ️'}</span> ${message}`;
+                toastContainer.appendChild(toast);
+                // Auto-remove after animation
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.remove();
+                    }
+                }, 3800);
+            }
+
+            // ============================================
+            // SETTINGS MODAL
+            // ============================================
+            function openSettingsModal() {
+                ghTokenInput.value = appState.ghConfig.token || '';
+                ghOwnerInput.value = appState.ghConfig.owner || '';
+                ghRepoInput.value = appState.ghConfig.repo || '';
+                ghFilePathInput.value = appState.ghConfig.filePath || 'data/submissions.json';
+                settingsModal.classList.remove('hidden');
+            }
+
+            function closeSettingsModal() {
+                settingsModal.classList.add('hidden');
+            }
+
+            settingsTrigger.addEventListener('click', openSettingsModal);
+            settingsCancel.addEventListener('click', closeSettingsModal);
+            settingsModal.addEventListener('click', function(e) {
+                if (e.target === settingsModal) {
+                    closeSettingsModal();
+                }
+            });
+
+            settingsSave.addEventListener('click', function() {
+                const token = ghTokenInput.value.trim();
+                const owner = ghOwnerInput.value.trim();
+                const repo = ghRepoInput.value.trim();
+                const filePath = ghFilePathInput.value.trim() || 'data/submissions.json';
+
+                if (!token || !owner || !repo) {
+                    showToast('Please fill in all required GitHub configuration fields.', 'error');
+                    return;
+                }
+
+                appState.ghConfig = {
+                    token: token,
+                    owner: owner,
+                    repo: repo,
+                    filePath: filePath,
+                    branch: 'main',
+                };
+                localStorage.setItem('chemprocess_gh_config', JSON.stringify(appState.ghConfig));
+                saveState();
+                closeSettingsModal();
+                showToast('✅ GitHub configuration saved successfully! Your data will be stored privately.',
+                    'success');
+            });
+
+            // ============================================
+            // KEYBOARD SHORTCUTS
+            // ============================================
+            document.addEventListener('keydown', function(e) {
+                // Escape to close modal
+                if (e.key === 'Escape' && !settingsModal.classList.contains('hidden')) {
+                    closeSettingsModal();
+                }
+                // Ctrl+Shift+S to open settings
+                if (e.ctrlKey && e.shiftKey && e.key === 'S') {
+                    e.preventDefault();
+                    openSettingsModal();
+                }
+            });
+
+            // ============================================
+            // INITIALIZATION
+            // ============================================
+            function init() {
+                loadState();
+                // If registration exists and we're on dashboard or confirmation, restore
+                if (appState.registration && appState.currentPage === 'dashboard') {
+                    // Restore additional info text
+                    additionalInfoText.value = appState.additionalInfo || '';
+                    // Populate form fields in case user goes back
+                    firstNameInput.value = appState.registration.firstName || '';
+                    lastNameInput.value = appState.registration.lastName || '';
+                    emailInput.value = appState.registration.email || '';
+                    phoneInput.value = appState.registration.phone || '';
+                    companyInput.value = appState.registration.company || '';
+                    industrySelect.value = appState.registration.industry || '';
+                    showPage('dashboard');
+                } else if (appState.registration && appState.currentPage === 'confirmation') {
+                    if (appState.submissionId) {
+                        submissionIdDisplay.textContent = 'Submission ID: ' + appState.submissionId;
+                    }
+                    showPage('confirmation');
+                } else {
+                    // Default to registration
+                    if (appState.registration) {
+                        firstNameInput.value = appState.registration.firstName || '';
+                        lastNameInput.value = appState.registration.lastName || '';
+                        emailInput.value = appState.registration.email || '';
+                        phoneInput.value = appState.registration.phone || '';
+                        companyInput.value = appState.registration.company || '';
+                        industrySelect.value = appState.registration.industry || '';
+                    }
+                    showPage('registration');
+                }
+                // If no GH config is set, gently remind the user
+                if (!appState.ghConfig.token || !appState.ghConfig.owner || !appState.ghConfig.repo) {
+                    setTimeout(() => {
+                        showToast(
+                            '💡 Tip: Configure your private GitHub repository via the ⚙️ settings icon (bottom-right) to enable secure data storage.',
+                            'info');
+                    }, 1500);
+                }
+                updateSelectedCount();
+                updateSubmitButton();
+            }
+
+            init();
+
+            console.log('%c🔬 ChemProcess Twin v' + APP_VERSION +
+                ' %c| Predictive Wastewater & Resource Optimization Tool',
+                'color: #00ff41; font-weight: bold; font-size: 1.1em;',
+                'color: #b0c0d8;');
+            console.log('%c✅ Ready. Configure GitHub API via the ⚙️ settings icon to enable data storage.',
+                'color: #00e5ff;');
+            console.log('%c🔒 All submissions are stored in your private GitHub repository.',
+            'color: #bf00ff;');
+            console.log('%c💡 Press Ctrl+Shift+S to open settings anytime.', 'color: #6b7d99;');
+        })();
+    </script>
+</body>
+</html>
